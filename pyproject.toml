@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "course-project"
+version = "0.1.0"
+description = ""
+authors = ["Альберт Хабиров <alb.xab@yandex.ru>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.14"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+lint = [
+    "flake8 (>=7.3.0,<8.0.0)",
+    "isort (>=8.0.1,<9.0.0)",
+    "black (>=26.5.1,<27.0.0)",
+    "pytest (>=9.0.3,<10.0.0)",
+    "mypy (>=2.1.0,<3.0.0)",
+    "requests (>=2.34.2,<3.0.0)"
+]
