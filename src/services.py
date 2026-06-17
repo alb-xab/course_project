@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 import pandas as pd
 from pandas import DataFrame

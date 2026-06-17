@@ -1,20 +1,10 @@
 import logging
 from typing import Any, Dict
 
-from utils import (
-    actual_period,
-    get_card_summary_info,
-    get_currency_rate,
-    get_stock,
-    get_top_transactions,
-    load_user_settings,
-    process_transactions,
-    time_greeting,
-    sort_by_category,
-    get_period_dates,
-    incomes_response,
-    expenses_response,
-)
+from utils import (actual_period, expenses_response, get_card_summary_info,
+                   get_currency_rate, get_period_dates, get_stock,
+                   get_top_transactions, incomes_response, load_user_settings,
+                   process_transactions, sort_by_category, time_greeting)
 
 logger = logging.getLogger("views")
 logger.setLevel(logging.INFO)

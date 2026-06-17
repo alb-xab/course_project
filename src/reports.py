@@ -3,8 +3,7 @@ import logging
 import os
 from datetime import datetime, timedelta
 from functools import wraps
-from typing import Optional, Callable, Any
-
+from typing import Any, Callable, Optional
 
 import pandas as pd
 
@@ -117,23 +116,26 @@ def spending_by_weekday(
 
 
 @report_decorator()
-def spending_by_workday(transactions: pd.DataFrame,
-                        date: Optional[str] = None) -> pd.DataFrame:
+def spending_by_workday(
+    transactions: pd.DataFrame, date: Optional[str] = None
+) -> pd.DataFrame:
     """
     Возвращает средние траты в рабочий и в выходной день за последние три месяца.
     """
     end_date = parse_date(date)
     df_period = filter_last_three_months(transactions, end_date)
-    expenses = df_period[df_period['Сумма операции'] < 0].copy()
+    expenses = df_period[df_period["Сумма операции"] < 0].copy()
     if expenses.empty:
         logger.warning("Нет расходов за указанный период.")
-        return pd.DataFrame(columns=['Тип дня', 'Средние траты'])
+        return pd.DataFrame(columns=["Тип дня", "Средние траты"])
 
-    expenses['День недели'] = expenses['Дата операции'].dt.weekday
-    expenses['Сумма трат'] = expenses['Сумма операции'].abs()
-    expenses['Тип дня'] = expenses['День недели'].apply(lambda x: 'Рабочий' if x < 5 else 'Выходной')
+    expenses["День недели"] = expenses["Дата операции"].dt.weekday
+    expenses["Сумма трат"] = expenses["Сумма операции"].abs()
+    expenses["Тип дня"] = expenses["День недели"].apply(
+        lambda x: "Рабочий" if x < 5 else "Выходной"
+    )
 
-    avg_spending = expenses.groupby('Тип дня')['Сумма трат'].mean().reset_index()
-    avg_spending.columns = ['Тип дня', 'Средние траты']
+    avg_spending = expenses.groupby("Тип дня")["Сумма трат"].mean().reset_index()
+    avg_spending.columns = ["Тип дня", "Средние траты"]
     logger.info("Средние траты в рабочие/выходные дни рассчитаны.")
     return avg_spending
