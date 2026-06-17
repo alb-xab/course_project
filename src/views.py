@@ -1,3 +1,4 @@
+import logging
 from typing import Any, Dict
 
 from utils import (
@@ -15,6 +16,15 @@ from utils import (
     expenses_response,
 )
 
+logger = logging.getLogger("views")
+logger.setLevel(logging.INFO)
+file_handler = logging.FileHandler("logs/views.log", mode="w", encoding="utf-8")
+file_formatter = logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+file_handler.setFormatter(file_formatter)
+logger.addHandler(file_handler)
+
 
 def main_info(date_time: str) -> Dict[str, Any]:
     """
@@ -24,7 +34,7 @@ def main_info(date_time: str) -> Dict[str, Any]:
     setting = load_user_settings("../data/user_settings.json")
     greeting = time_greeting()
     time_period = actual_period(date_time)
-    expenses_df, for_top_df = process_transactions(
+    _, _, expenses_df, for_top_df = process_transactions(
         time_period, "../data/operations.xlsx"
     )
     cards = get_card_summary_info(expenses_df)
@@ -43,14 +53,6 @@ def main_info(date_time: str) -> Dict[str, Any]:
     return data
 
 
-if __name__ == "__main__":
-    time_period = actual_period("2020-06-20 15:30:00")
-    expenses_df, for_top_df = process_transactions(
-        time_period, "../data/operations.xlsx"
-    )
-    print(sort_by_category(expenses_df))
-
-
 def events_info(date_time: str, range_events: str = "M") -> Dict[str, Any]:
     """
     Главная функция "События", предоставляющая сводку по расходам и поступлениям в выбранный период,
@@ -59,7 +61,7 @@ def events_info(date_time: str, range_events: str = "M") -> Dict[str, Any]:
 
     settings = load_user_settings("../data/user_settings.json")
     period = get_period_dates(date_time, range_events)
-    df, top_df = process_transactions(period, "../data/operations.xlsx")
+    _, _, df, _ = process_transactions(period, "../data/operations.xlsx")
 
     expenses = sort_by_category(df, -1)
     incomes = sort_by_category(df, 1)

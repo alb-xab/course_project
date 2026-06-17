@@ -1,14 +1,25 @@
 import json
+import logging
 import os
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, List, Union, Optional
 
 import pandas as pd
 import requests
 from dotenv import load_dotenv
-from pandas import DataFrame
+from pandas import DataFrame, Series
 
 load_dotenv()
+
+
+logger = logging.getLogger("utils")
+logger.setLevel(logging.INFO)
+file_handler = logging.FileHandler("logs/utils.log", mode="w", encoding="utf-8")
+file_formatter = logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+file_handler.setFormatter(file_formatter)
+logger.addHandler(file_handler)
 
 
 def load_user_settings(path_to_json) -> Dict[str, List[str]]:
@@ -46,7 +57,7 @@ def time_greeting() -> str:
         return "Доброй ночи"
 
 
-def get_period_dates(date_time: str, period: str = "M") -> Tuple[datetime, datetime]:
+def get_period_dates(date_time: str, period: str = "M") -> list[str]:
     """
     Вычисляет начальную и конечную дату периода на основе входной даты и типа периода.
     """
@@ -83,7 +94,28 @@ def actual_period(date_time: str, format_date: str = "%Y-%m-%d %H:%M:%S") -> lis
     return [start_month.strftime("%d.%m.%Y %H:%M:%S"), dt.strftime("%d.%m.%Y %H:%M:%S")]
 
 
-def process_transactions(period_date: list[str], path: str) -> tuple[Any, Any]:
+def parse_date(date_str: Optional[str]) -> datetime:
+    """
+    Преобразует строку с датой в объект datetime.
+    Если date_str не передан, возвращает текущую дату (без времени).
+    """
+    fmt = "%d.%m.%Y %H:%M:%S"
+
+    if date_str is None:
+        return datetime.now()
+    else:
+        try:
+            return datetime.strptime(date_str, fmt)
+        except ValueError:
+            raise ValueError(
+                f"Не форматировать дату: {date_str}. "
+                f"Ожидаются форматы: YYYY-MM-DD, DD.MM.YYYY или DD.MM.YYYY HH:MM:SS"
+            )
+
+
+def process_transactions(
+    period_date: list[str], path: str
+) -> tuple[DataFrame, Any, Any, Any]:
     """
     Функция принимающая путь к файлу xlsx и период времени, в котором и нужно провести некоторый функционал
     """
@@ -98,9 +130,24 @@ def process_transactions(period_date: list[str], path: str) -> tuple[Any, Any]:
     sorted_df = filtered_df.sort_values(by="Дата операции", ascending=True)
 
     expenses_df = sorted_df[sorted_df["Сумма операции"] < 0].copy()
-    for_top_df = sorted_df.copy()
-    for_top_df["Сумма операции"] = for_top_df["Сумма операции"].abs()
-    return expenses_df, for_top_df
+    expenses_abs_df = sorted_df.copy()
+    expenses_abs_df["Сумма операции"] = expenses_abs_df["Сумма операции"].abs()
+    return df, sorted_df, expenses_df, expenses_abs_df
+
+
+def filter_last_three_months(df: pd.DataFrame, end_date: datetime) -> pd.DataFrame:
+    """
+    Фильтрует DataFrame, оставляя транзакции за последние 3 месяца до end_date.
+    Предполагается, что столбец 'Дата операции' приведён к datetime.
+    """
+    if not pd.api.types.is_datetime64_any_dtype(df["Дата операции"]):
+        df = df.copy()
+        df["Дата операции"] = pd.to_datetime(
+            df["Дата операции"], format="%d.%m.%Y %H:%M:%S", errors="coerce"
+        )
+    start_date = end_date - timedelta(days=90)
+    mask = (df["Дата операции"] >= start_date) & (df["Дата операции"] <= end_date)
+    return df.loc[mask].copy()
 
 
 def get_card_summary_info(df: DataFrame) -> list[Any]:
