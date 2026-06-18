@@ -8,3 +8,5 @@ file_formatter = logging.Formatter(
 )
 file_handler.setFormatter(file_formatter)
 logger.addHandler(file_handler)
+
+# Заготовка под основную функцию
