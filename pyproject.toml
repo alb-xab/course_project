@@ -7,6 +7,9 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.14"
+pandas = "^3.0.3"
+openpyxl = "^3.1.5"
+python-dotenv = "^1.2.2"
 
 
 [build-system]
@@ -22,3 +25,13 @@ lint = [
     "mypy (>=2.1.0,<3.0.0)",
     "requests (>=2.34.2,<3.0.0)"
 ]
+dev = [
+    "pytest-cov (>=7.1.0,<8.0.0)"
+]
+
+[tool.mypy]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["pandas", "requests", "dotenv"]
+ignore_missing_imports = true
